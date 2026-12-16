@@ -1,0 +1,11 @@
+Dandi Render App
+
+Free software, given away as-is, without warranty of any kind.
+
+This app bundles third-party components (Electron, Node.js, FFmpeg,
+Chromium, Remotion and JavaScript libraries), each under its own
+licence. See THIRD-PARTY-LICENSES.txt in the installed app folder.
+
+The app listens only on your private Tailscale network interface and
+only accepts connections from the Muse address in your config file
+(and this computer itself). No ports are opened to the internet.
