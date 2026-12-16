@@ -68,7 +68,7 @@ release runbook.
 
 ```bash
 cd desktop
-npm ci
+npm install --no-audit --no-fund   # lockfile not tracked; this regenerates it
 npm test                      # shell + setup + wizard tests
 node ../app/tests/run-tests.mjs   # worker + supervisor suite
 bash scripts/fetch-vendor.sh  # download bundled runtime zips (pinned)
