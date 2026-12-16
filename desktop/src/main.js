@@ -529,7 +529,7 @@ function menuTemplate() {
         const st = await fetchStatus();
         dialog.showMessageBox(win, { type: 'info', buttons: ['OK'], title: 'About',
           message: 'Dandi Render App',
-          detail: `Desktop shell v${SHELL_VERSION} (standalone, everything bundled)\nEngine: ${st ? `v${st.version || '?'} on ${st.host || '?'}` : 'offline'}\nDashboard: ${dashUrl || '(not discovered yet)'}\nData folder: ${dataRoot}\n\nDandi connects over your private Tailscale network. Engine updates install themselves (signed only).\nThird-party licences: THIRD-PARTY-LICENSES.txt in the app folder.` });
+          detail: `Desktop shell v${SHELL_VERSION} (standalone, everything bundled)\nEngine: ${st ? `v${st.version || '?'} on ${st.host || '?'}` : 'offline'}\nDashboard: ${dashUrl || '(not discovered yet)'}\nData folder: ${dataRoot}\n\nDandi connects over your private Tailscale network. Engine updates install themselves (signed only). App updates arrive via GitHub Releases (v2.1.1 auto-update test build).\nThird-party licences: THIRD-PARTY-LICENSES.txt in the app folder.` });
       } },
     ] },
   ];
