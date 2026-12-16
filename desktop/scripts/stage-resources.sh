@@ -70,7 +70,8 @@ SEED_SRC="$RW/standalone/engine-seed-cache"
 for d in "$SEED_SRC"/*/; do
   hash="$(basename "$d")"
   mkdir -p "$OUT/remotion-seed/$hash"
-  cp "$d/package.json" "$d/package-lock.json" "$OUT/remotion-seed/$hash/"
+  cp "$d/package.json" "$OUT/remotion-seed/$hash/"
+  [ -f "$d/package-lock.json" ] && cp "$d/package-lock.json" "$OUT/remotion-seed/$hash/"
   cp -r "$d/node_modules" "$OUT/remotion-seed/$hash/"
   date -u +%FT%TZ > "$OUT/remotion-seed/$hash/.install-complete"
   echo "seeded cache $hash"
@@ -127,7 +128,12 @@ EOF
 
 echo "== Licences + cert =="
 cp "$HERE/THIRD-PARTY-LICENSES.txt" "$OUT/"
-cp "$RW/signing/codesign-cert.cer" "$OUT/DandiRenderApp.cer"
+# Public cert tracked as base64 text (signing/ with private keys never in repo)
+if [ -f "$RW/signing/codesign-cert.cer" ]; then
+  cp "$RW/signing/codesign-cert.cer" "$OUT/DandiRenderApp.cer"
+else
+  base64 -d "$HERE/package-files/DandiRenderApp.cer.b64" > "$OUT/DandiRenderApp.cer"
+fi
 cp "$HERE/package-files/Trust Dandi Certificate.bat" "$OUT/"
 cp "$HERE/package-files/Remove Dandi Certificate.bat" "$OUT/"
 
