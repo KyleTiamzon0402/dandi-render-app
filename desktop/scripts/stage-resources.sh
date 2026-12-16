@@ -54,16 +54,7 @@ rm -f "$OUT/runtime/chromium/LICENSE.headless_shell"
 echo "== Engine: supervisor + worker seed =="
 cp "$RW/app/DandiRenderApp/app/supervisor.mjs" "$OUT/engine/"
 cp "$RW/app/DandiRenderApp/app/current/worker.mjs" "$OUT/engine-seed/"
-python3 - "$OUT/engine-seed" <<'EOF'
-import hashlib, json, re, sys, pathlib
-d = pathlib.Path(sys.argv[1])
-src = (d / 'worker.mjs').read_bytes()
-version = re.search(rb"const VERSION = '([^']+)'", src).group(1).decode()
-manifest = {"version": version, "sha256": hashlib.sha256(src).hexdigest(),
-            "seededBy": "standalone-installer"}
-(d / 'manifest.json').write_text(json.dumps(manifest, indent=2))
-print(f"worker seed {version} sha256={manifest['sha256'][:16]}...")
-EOF
+node "$HERE/scripts/stage-manifest.mjs" "$OUT/engine-seed"
 
 echo "== Remotion engine seed cache (win32 node_modules) =="
 SEED_SRC="$RW/standalone/engine-seed-cache"
@@ -81,50 +72,7 @@ done
 # whole, incl. lib *.d.ts), @babel, @rspack, @remotion/studio, and any
 # examples/ dir (three/examples/jsm is a runtime import path).
 # LICENSE*/NOTICE* markdown is kept for licence provenance.
-python3 - "$OUT/remotion-seed" <<'EOF'
-import pathlib, re, shutil, sys
-root = pathlib.Path(sys.argv[1])
-removed = {}
-def size(p):
-    return p.stat().st_size if p.is_file() else sum(
-        f.stat().st_size for f in p.rglob('*') if f.is_file())
-def drop(p, cat):
-    removed[cat] = removed.get(cat, 0) + size(p)
-    shutil.rmtree(p) if p.is_dir() else p.unlink()
-def protected(parts):
-    return parts[0] in ('typescript', '@typescript')
-for nm in sorted(root.glob('*/node_modules')):
-    # @types: type-only packages (top level and nested), never required at runtime
-    for p in sorted(nm.rglob('@types'), key=lambda p: len(p.parts)):
-        if p.is_dir() and p.exists() and not protected(p.relative_to(nm).parts):
-            drop(p, '@types dirs')
-    # test payloads (not examples/: three/examples is runtime-importable)
-    for name in ('test', 'tests', '__tests__', 'fixtures', '__fixtures__'):
-        for p in sorted(nm.rglob(name), key=lambda p: len(p.parts)):
-            if p.is_dir() and p.exists() and not protected(p.relative_to(nm).parts):
-                drop(p, 'test/tests/fixtures dirs')
-    for p in list(nm.rglob('*')):
-        if not p.is_file() or protected(p.relative_to(nm).parts):
-            continue
-        if p.name.endswith('.map'):
-            drop(p, '*.map')
-        elif re.search(r'\.d\.(ts|cts|mts)$', p.name):
-            drop(p, '*.d.ts/cts/mts')
-        elif p.name.endswith('.md') and not re.match(
-                r'(LICENSE|LICENCE|NOTICE|COPYRIGHT)', p.name, re.I):
-            drop(p, '*.md (excl. licence files)')
-for cat, n in removed.items():
-    print(f"seed prune {cat}: {n/1048576:.1f}MiB ({n} B)")
-print(f"seed prune total: {sum(removed.values())/1048576:.1f}MiB "
-      f"({sum(removed.values())} B)")
-# Native binaries the renderer cannot start without
-for pat in ('@remotion/compositor-win32*/**/*.exe',
-            '@rspack/binding-win32*/*.node',
-            '@esbuild/win32-x64/esbuild.exe'):
-    hits = list(root.glob(f'*/node_modules/{pat}'))
-    assert hits, f'missing after prune: {pat}'
-    print(f"seed binary ok: {pat} -> {hits[0].name}")
-EOF
+node "$HERE/scripts/prune-seed.mjs" "$OUT/remotion-seed"
 
 echo "== Licences + cert =="
 cp "$HERE/THIRD-PARTY-LICENSES.txt" "$OUT/"
