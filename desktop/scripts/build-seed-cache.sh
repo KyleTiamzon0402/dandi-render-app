@@ -11,9 +11,15 @@ RW="$(cd "$HERE/.." && pwd)"
 SEED_HASH="${SEED_HASH:-5c71cdfe0d4c8608}"
 DEST="$RW/standalone/engine-seed-cache/$SEED_HASH"
 mkdir -p "$DEST"
-cp "$RW/standalone/remotion-seed-manifest/package.json" \
-   "$RW/standalone/remotion-seed-manifest/package-lock.json" "$DEST/"
+cp "$RW/standalone/remotion-seed-manifest/package.json" "$DEST/"
+# Lockfile is not tracked (too large for the upload route); use it if present.
+[ -f "$RW/standalone/remotion-seed-manifest/package-lock.json" ] && \
+  cp "$RW/standalone/remotion-seed-manifest/package-lock.json" "$DEST/"
 cd "$DEST"
-npm ci --os=win32 --cpu=x64 --ignore-scripts
+if [ -f package-lock.json ]; then
+  npm ci --os=win32 --cpu=x64 --ignore-scripts
+else
+  npm install --os=win32 --cpu=x64 --ignore-scripts --no-audit --no-fund
+fi
 date -u +%FT%TZ > .install-complete
 echo "seed cache ready: $DEST"
