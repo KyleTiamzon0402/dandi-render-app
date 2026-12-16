@@ -1,0 +1,45 @@
+Dandi Render App — third-party components and licences
+========================================================
+
+Dandi Render App is given away free. It bundles the components below;
+each remains under its own licence. Full licence texts are in the
+licenses/ folder beside this file in the installed app.
+
+Electron (app shell) — MIT licence.
+  https://www.electronjs.org
+
+Node.js 24.19.0 (runtime + npm) — MIT licence (Node), Artistic License 2.0
+  (npm). Full text: licenses/Node-LICENSE.txt
+  https://nodejs.org
+
+FFmpeg 9.1 essentials (gyan.dev win64 GPL build; ffmpeg.exe + ffprobe.exe only) — GNU
+  General Public License v3. The GPL build is required because the
+  renderer encodes H.264 with libx264 (GPL). FFmpeg runs as a separate
+  program; Dandi Render App itself is not a derivative work of FFmpeg.
+  Licence: licenses/ffmpeg-LICENSE.txt
+  Corresponding source: https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+  and https://www.gyan.dev/ffmpeg/builds/ (build provenance in licenses/)
+  You may replace the bundled ffmpeg.exe/ffprobe.exe with your own build.
+
+Chromium / Chrome Headless Shell 159 (Chrome for Testing) — BSD-style
+  licence. Full text: licenses/Chromium-LICENSE.txt
+  https://www.chromium.org
+
+Remotion 4.0.545 (video rendering engine, pre-bundled cache) — Remotion
+  License. Free for individuals and organisations of up to 3 people,
+  including commercial use; larger organisations need a Company License
+  from Remotion. If you use this app as part of a larger organisation,
+  check https://www.remotion.dev/docs/license — the obligation is yours.
+  Note: Dandi Render App renders project code sent by your own Muse
+  agent; it is not a general-purpose Remotion code-upload service.
+
+React, Three.js and other JavaScript libraries inside the bundled
+Remotion engine cache — MIT and similar permissive licences; each
+package carries its own licence file in node_modules.
+
+Code signing: this app is signed with a self-signed Dandi certificate
+(SHA256 fingerprint
+43:29:E6:87:72:CC:F8:70:09:0C:53:98:D1:F1:A6:9C:59:0D:97:21:72:94:2A:80:2C:C4:4B:B9:74:78:B7:01).
+The installer never silently trusts it. Trust/Remove scripts and the
+public certificate are included in the app folder for those who want
+Windows to recognise the signature.
