@@ -1,0 +1,87 @@
+{
+  "description": "Dandi Render App \u2014 standalone dashboard and GPU render engine for Muse. Everything bundled.",
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "main": "src/main.js",
+  "name": "dandi-render-app-desktop",
+  "productName": "Dandi Render App",
+  "scripts": {
+    "build:linux": "node scripts/build.mjs linux",
+    "build:win": "node scripts/build.mjs win32",
+    "start": "electron .",
+    "test": "node --test tests/lib.test.mjs tests/setup.test.mjs tests/wizard.test.mjs",
+    "stage": "bash scripts/stage-resources.sh",
+    "dist:dir": "electron-builder --win dir --x64",
+    "dist:nsis": "electron-builder --win nsis --x64 --prepackaged dist/win-unpacked"
+  },
+  "version": "2.1.0",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "author": "Dandi",
+  "build": {
+    "appId": "com.dandi.renderapp",
+    "productName": "Dandi Render App",
+    "copyright": "Copyright \u00a9 2026 Dandi",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build-resources",
+        "to": "."
+      }
+    ],
+    "asar": true,
+    "electronLanguages": [
+      "en-US"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "KyleTiamzon0402",
+        "repo": "dandi-render-app"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dandi Render App",
+      "uninstallDisplayName": "Dandi Render App",
+      "artifactName": "DandiRenderApp-Setup.exe",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "include": "build/installer.nsh",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "license": "build/LICENSE.txt",
+      "script": "build/installer-custom.nsi"
+    },
+    "compression": "maximum"
+  }
+}
