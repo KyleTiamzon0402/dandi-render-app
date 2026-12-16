@@ -8,7 +8,7 @@
 !ifdef UNINSTALLER_OUT_FILE
   !undef UNINSTALLER_OUT_FILE
 !endif
-!define UNINSTALLER_OUT_FILE "build/dummy-uninstaller.bin" ; rewritten to an absolute path by build-installer.sh
+!define UNINSTALLER_OUT_FILE "build/dummy-uninstaller.bin" ; rewritten to an absolute path by stage-resources.mjs ; rewritten to an absolute path by stage-resources.mjs ; rewritten to an absolute path by build-installer.sh
 Var newStartMenuLink
 Var oldStartMenuLink
 Var newDesktopLink
