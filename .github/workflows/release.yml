@@ -1,0 +1,86 @@
+name: Release
+
+# Builds the Windows installer on a version tag and drafts a GitHub
+# Release with the assets electron-updater needs (Setup.exe, latest.yml,
+# blockmap).
+#
+# SIGNING: this workflow builds UNSIGNED by default. The Dandi signing
+# private key must not be added as a repo secret without Kyle's explicit
+# decision (see RELEASING.md, Route A vs B). Unsigned CI builds trigger
+# SmartScreen; signed local builds uploaded manually do not (for users
+# who trusted the Dandi certificate). First CI run = rehearsal: verify
+# the draft release assets before publishing.
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          # No npm cache: desktop/package-lock.json is not tracked in
+          # this repo (too large for the upload route), and setup-node's
+          # cache needs a committed lockfile or the step fails before
+          # installing anything. Dependencies regenerate via npm install.
+
+      - name: Install shell dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Shell tests
+        working-directory: desktop
+        run: npm test
+
+      - name: Materialise icons (tracked as base64 text)
+        shell: bash
+        run: |
+          base64 -d desktop/assets/icon.ico.b64 > desktop/assets/icon.ico
+          base64 -d desktop/assets/icon.png.b64 > desktop/assets/icon.png
+
+      - name: Fetch vendor runtime zips (pinned)
+        shell: bash
+        run: bash desktop/scripts/fetch-vendor.sh
+
+      - name: Build Remotion seed cache
+        shell: bash
+        run: bash desktop/scripts/build-seed-cache.sh
+
+      - name: Stage bundled resources
+        shell: bash
+        run: bash desktop/scripts/stage-resources.sh
+
+      - name: Build installer (unsigned in CI)
+        working-directory: desktop
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Checksums
+        shell: bash
+        run: |
+          cd desktop/dist
+          sha256sum DandiRenderApp-Setup.exe | tee DandiRenderApp-Setup.exe.sha256
+
+      - name: Draft GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            desktop/dist/DandiRenderApp-Setup.exe
+            desktop/dist/DandiRenderApp-Setup.exe.blockmap
+            desktop/dist/DandiRenderApp-Setup.exe.sha256
+            desktop/dist/latest.yml
+          body: |
+            Dandi Render App ${{ github.ref_name }}
+
+            Install once from this release; future versions update
+            automatically. Verify the SHA256 in
+            `DandiRenderApp-Setup.exe.sha256` before running.
