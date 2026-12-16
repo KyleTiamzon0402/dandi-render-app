@@ -82,6 +82,7 @@
       "license": "build/LICENSE.txt",
       "script": "build/installer-custom.nsi"
     },
-    "compression": "maximum"
+    "compression": "maximum",
+    "beforeBuild": "scripts/before-build.cjs"
   }
 }
