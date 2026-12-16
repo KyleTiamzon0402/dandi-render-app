@@ -1,0 +1,45 @@
+# --- secrets: NEVER commit ---
+signing/
+*.pem
+*.key
+*.pfx
+*.p12
+.env
+.env.*
+credentials*
+*secret*
+
+# --- dependencies / build output ---
+node_modules/
+dist/
+desktop/build-resources/
+desktop/build/dummy-uninstaller.bin
+app/build/
+*.exe
+*.exe.blockmap
+*.part[0-9]
+*.zip
+*.7z
+latest.yml
+
+# --- vendor downloads + seed cache (regenerated, see RELEASING.md) ---
+standalone/vendor/
+standalone/engine-seed-cache/
+standalone/wineprefix*/
+standalone/tmp/
+standalone/bin/
+
+# --- runtime data / caches / logs ---
+jobs/
+bench/
+app/DandiRenderApp/data/
+data/
+*.log
+history.json
+migration.log
+versions-cache.json
+
+# --- personal / local ---
+standalone/INSTALL-KYLE.md
+.DS_Store
+Thumbs.db
