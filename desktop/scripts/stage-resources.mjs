@@ -285,4 +285,25 @@ for (const p of walk(OUT)) {
     throw new Error(`private key material in build-resources: ${relative(OUT, p)}`);
   }
 }
+// Custom NSIS script embeds a dummy uninstaller placeholder (real one is
+// generated at install time; see build/installer-custom.nsi). The define
+// must point at a file that exists ON THIS MACHINE: the committed script
+// carried a sandbox-absolute path, which made makensis fail in CI
+// (run 49834311700, installer step exit 1). Generate the dummy and
+// rewrite the define to this machine's absolute path (forward slashes,
+// which NSIS accepts on Windows too). Runs in CI staging, before
+// electron-builder, and locally — build-installer.sh no longer needs
+// its own rewrite.
+console.log('== NSIS dummy uninstaller ==');
+const dummyPath = join(HERE, 'build', 'dummy-uninstaller.bin');
+writeFileSync(dummyPath, 'DANDI-DUMMY-UNINSTALLER-PLACEHOLDER\n');
+const nsiPath = join(HERE, 'build', 'installer-custom.nsi');
+const nsi = readFileSync(nsiPath, 'utf8');
+const nsiFixed = nsi.replace(/!define UNINSTALLER_OUT_FILE ".*?"/,
+  `!define UNINSTALLER_OUT_FILE "${dummyPath.split(sep).join('/')}"`);
+if (nsiFixed === nsi && !nsi.includes(dummyPath.split(sep).join('/'))) {
+  throw new Error('UNINSTALLER_OUT_FILE define not found in installer-custom.nsi');
+}
+writeFileSync(nsiPath, nsiFixed);
+console.log(`dummy uninstaller: ${dummyPath}`);
 console.log(`stage ok: ${OUT}`);
